@@ -117,14 +117,35 @@ def hunter(g,d,t,f):
         px(g,t+2,3,"RRRRRRRRRR");px(g,t+3,3,"RRRRRRRRRR");px(g,t+4,7,"RR");px(g,t+5,6,"R..R");px(g,t+6,6,"R..R");px(g,t+16,5,"kkkkkk")
     if d=='side':
         px(g,t+2,3,"RRRRRRRRR");px(g,t+3,3,"RRRRRRRRR");px(g,t+3,0,"RRR");px(g,t+4,0,"oRo");px(g,t+5,0,"RR");px(g,t+13,8,"ww");px(g,t+14,8,"ww");px(g,t+16,5,"kkky")
+def pirate(g,d,t,f):
+    # black hat with a skull, red coat
+    hat={'down':["......oooo......","....oohhhhoo....","...ohhhwwhhho...","..ohhhhwwhhhho..",".oyyyyyyyyyyyyo.","..oooooooooooo.."],
+         'up':["......oooo......","....oohhhhoo....","...ohhhhhhhho...","..ohhhhhhhhhho..",".oyyyyyyyyyyyyo.","..oooooooooooo.."],
+         'side':["....oooo........","...ohhhhoo......","..ohhhhhhho.....",".ohhhhhhhhho....",".oyyyyyyyyyyo...","..oooooooooo...."]}[d]
+    put(g,0,t-1,hat)
+    if d=='down':
+        px(g,t+12,6,"wwww");px(g,t+13,5,"ywwwwy");px(g,t+14,5,"ywwwwy");px(g,t+15,5,"kkyykk")
+    if d=='side': px(g,t+13,8,"wy");px(g,t+15,5,"kkky")
+def legend(g,d,t,f):
+    # golden armour and crown
+    crown=["..o.oo.oo.oo.o..","..oyoyyoyyoyo...","..oyyryyyryyo...","..oyyyyyyyyyo..."]
+    if d=='side': crown=["..oo.oo.oo......","..oyoyoyyo......","..oyyyryyo......","..oyyyyyyo......"]
+    put(g,0,t-1,crown)
+    if d=='down': px(g,t+12,6,"YYYY");px(g,t+13,7,"RR");px(g,t+14,7,"RR");px(g,t+16,5,"kkkkkk")
+    if d=='up':
+        for y in range(12,18): px(g,t+y,5,"RRRRRR")
+    if d=='side': px(g,t+12,5,"YYY");px(g,t+13,4,"R");px(g,t+14,4,"R");px(g,t+15,4,"R");px(g,t+16,5,"kkkk")
 P0=dict(o='#2f1148',h='#17121f',H='#3d3650',r='#e89a80',L='#9be4f0',s='#f0c596',S='#d09a70',m='#8a3b3b',g='#2f48c8',e='#1a1028',
-  w='#ffffff',t='#2c4a8c',y='#ffd166',d='#ffd166',k='#5a3420',x='#ff6b6b',X='#c8404a',R='#b01c40')
+  w='#ffffff',t='#2c4a8c',y='#ffd166',Y='#fff0bd',d='#ffd166',k='#5a3420',x='#ff6b6b',X='#c8404a',R='#b01c40')
 OUTFITS=[
 ('hoodie',dev,dict(c='#4a7fd0',C='#335fa8',p='#3a3f5c',P='#2b2f48',b='#f4f1ea')),
 ('suit',suit,dict(c='#2c4270',C='#1c2c50',p='#24365c',P='#1a2746',b='#4a2a1a')),
 ('football',fan,dict(c='#2a4fb5',C='#1d3a8c',p='#22376e',P='#182853',b='#ffd166')),
 ('wizard',wizard,dict(c='#7a4fe0',C='#5630ad',p='#5630ad',P='#43248a',b='#ffd166')),
-('hunter',hunter,dict(c='#2f6f6a',C='#22524f',p='#8a6a48',P='#6b5035',b='#4a2a1a',R='#c8324a'))]
+('hunter',hunter,dict(c='#2f6f6a',C='#22524f',p='#8a6a48',P='#6b5035',b='#4a2a1a',R='#c8324a')),
+# unlocked by playing
+('pirate',pirate,dict(c='#b8283e',C='#861c30',p='#2b2f48',P='#1f2236',b='#4a2a1a')),
+('legend',legend,dict(c='#f0b429',C='#c48818',p='#d89a20',P='#a87414',b='#c48818'))]
 CH={n:(n,m,p) for n,m,p in OUTFITS}
 def img(n,d,f):
     _,mod,pal=CH[n];p={**P0,**pal};g=frame(d,f,mod)

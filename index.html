@@ -474,10 +474,10 @@
       @media (max-width: 480px) { #quest { top: 22px; font-size: 1.2rem; padding: 0.3rem 0.8rem 0.45rem; } }
 
       @media (prefers-reduced-motion: reduce) {
-        #textbox, #quest.bump { animation: none; }
+        #textbox, #quest.bump, .skill-icon.is-found { animation: none; }
       }
 
-      /* Pop-up windows: final reward and wardrobe */
+      /* Pop-up windows: reward, project, contact and wardrobe */
       .game-dialog {
         width: min(36rem, 94vw);
         max-height: 92vh;
@@ -502,9 +502,10 @@
 
       .reward-chest {
         display: block;
-        width: 176px;
-        height: 128px;
+        width: 132px;
+        height: 132px;
         margin: 0 auto 0.8rem;
+        background: url("/chest.png") -264px 0 / 396px 132px;
         image-rendering: pixelated;
         filter: drop-shadow(0 0 18px var(--accent));
         animation: chest-glow 1.6s ease-in-out infinite alternate;
@@ -525,7 +526,7 @@
 
       .game-dialog p { margin: 0 0 0.9rem; }
 
-      .reward-actions {
+      .dialog-actions {
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
@@ -558,7 +559,9 @@
 
       @media (max-height: 700px) { #menu-hero { display: none; } }
 
-      #wardrobe { width: min(46rem, 94vw); }
+      #wardrobe { width: min(38rem, 94vw); }
+
+      #wardrobe-close { position: sticky; bottom: 0; box-shadow: 0 0 0 4px #0d0b21; }
 
       #wardrobe-list {
         display: flex;
@@ -585,13 +588,104 @@
 
       .outfit:hover { background: rgba(255, 255, 255, 0.16); }
       .outfit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+      .outfit[aria-disabled="true"] { cursor: not-allowed; color: var(--text-dim); font-size: 1.05rem; }
+      .outfit[aria-disabled="true"] .hero-sprite { filter: brightness(0) opacity(0.6); }
       .outfit[aria-pressed="true"] {
         color: var(--accent);
         border-color: var(--accent);
         background: rgba(255, 209, 102, 0.16);
       }
 
-      @media (max-width: 480px) { .outfit { width: 6.2rem; font-size: 1.1rem; } .outfit .hero-sprite { --px: 3px; } }
+      @media (max-width: 480px) { #wardrobe { padding: 1rem 0.6rem; } #wardrobe-list { gap: 0.4rem; } .outfit { width: 6.1rem; font-size: 1.1rem; } .outfit .hero-sprite { --px: 3px; } }
+
+      #project-picture {
+        width: 168px;
+        height: 132px;
+        margin: 0 auto 0.8rem;
+        background: url("/projects.png") calc(var(--frame, 0) * -168px) 0 / auto 132px;
+        image-rendering: pixelated;
+      }
+
+      #project-tags {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+        margin: 0 0 0.8rem;
+        padding: 0;
+        list-style: none;
+      }
+
+      #project-tags li {
+        padding: 0.1rem 0.7rem 0.25rem;
+        font-size: 1.3rem;
+        line-height: 1;
+        color: #7fe7df;
+        border: 2px solid currentColor;
+        border-radius: 999px;
+      }
+
+      /* Skills to collect, under the current goal */
+      #skills {
+        position: fixed;
+        top: 66px;
+        left: 50%;
+        z-index: 30;
+        display: none;
+        gap: 6px;
+        padding: 5px 10px;
+        background: rgba(13, 11, 33, 0.9);
+        border-radius: 999px;
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+
+      #skills.is-visible { display: flex; }
+
+      .skill-icon {
+        width: 28px;
+        height: 28px;
+        background: url("/skills.png") calc(var(--frame) * -28px) 0 / auto 28px;
+        image-rendering: pixelated;
+        filter: grayscale(1) brightness(0.55);
+      }
+
+      .skill-icon.is-found { filter: none; animation: skill-in 0.5s ease-out; }
+      @keyframes skill-in { 40% { transform: scale(1.7); } }
+
+      #toast {
+        position: fixed;
+        top: 116px;
+        left: 50%;
+        z-index: 32;
+        width: max-content;
+        max-width: 92vw;
+        padding: 0.35rem 1.1rem 0.5rem;
+        font-size: 1.6rem;
+        line-height: 1.1;
+        text-align: center;
+        color: #1a1400;
+        background: var(--accent);
+        border-radius: 8px;
+        box-shadow: 0 0 0 4px #0b0b1e;
+        opacity: 0;
+        visibility: hidden;
+        transform: translate(-50%, -8px);
+        transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+        pointer-events: none;
+      }
+
+      #toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+      #language-toggle {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 2;
+        min-height: 44px;
+        padding: 0.3rem 1rem;
+        font-size: 1.25rem;
+      }
 
       .hud-btn {
         position: fixed;
@@ -675,10 +769,7 @@
           <div id="menu-hero" class="hero-sprite" aria-hidden="true"></div>
           <p class="menu-eyebrow">Ahmed Ben Abdallah</p>
           <h1 class="menu-title">2D <span class="accent">Portfolio</span></h1>
-          <p class="menu-sub" id="menu-sub">
-            Learn about me through a mini 2D game.<br />
-            Interact with <strong>5 objects</strong> to unlock the door and find the treasure!
-          </p>
+          <p class="menu-sub" id="menu-sub"></p>
 
           <button id="start-btn" class="menu-btn menu-btn--primary">▶ Start Adventure</button>
 
@@ -689,17 +780,19 @@
           </div>
 
           <p class="menu-hint">
-            <span class="hint-keys">Move with <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd>, WASD or the mouse</span>
-            <span class="hint-touch">Touch and hold where you want to walk</span>
+            <span class="hint-keys" data-t="hintKeys"></span>
+            <span class="hint-touch" data-t="hintTouch"></span>
           </p>
         </div>
 
+        <button id="language-toggle" class="menu-btn"></button>
+
         <div class="menu-footer" id="visitor-counter">
-          <span>👁 Visitors</span>
+          <span data-t="visitors"></span>
           <span id="visitor-count">…</span>
         </div>
 
-        <p class="menu-copyright">© <span id="copyright-year">2026</span> ABA — All Rights Reserved</p>
+        <p class="menu-copyright">© <span id="copyright-year">2026</span> ABA — <span data-t="rights"></span></p>
       </div>
 
       <!-- ============ IN-GAME OVERLAYS ============ -->
@@ -707,38 +800,58 @@
       <button id="music-toggle" class="hud-btn" aria-label="Toggle music" title="Toggle music">🔊</button>
 
       <div id="quest" role="status"></div>
+      <div id="skills" aria-hidden="true"></div>
       <div id="unlock-banner" role="status"></div>
+      <div id="toast" role="status"></div>
 
       <div id="textbox-container">
         <div id="textbox" role="dialog" aria-labelledby="dialogue-title">
           <h2 id="dialogue-title"></h2>
           <p id="dialogue" class="ui-text"></p>
           <div class="btn-container">
-            <span class="key-tip">Enter or Space</span>
-            <button id="close" class="ui-close-btn">Close</button>
+            <span class="key-tip" data-t="enterTip"></span>
+            <button id="close" class="ui-close-btn" data-t="close"></button>
           </div>
         </div>
       </div>
 
       <dialog id="reward" class="game-dialog" aria-labelledby="reward-title">
-        <img class="reward-chest" src="/chest.png" alt="" />
-        <h2 id="reward-title">Coming soon</h2>
-        <p>
-          You found the treasure! My new portfolio is on its way, and it will be
-          amazing and extraordinary. Stay tuned!
-        </p>
-        <p>Until then, you can still visit the old one.</p>
-        <div class="reward-actions">
-          <a class="ui-close-btn" href="https://ahmed-ben-abdallah-portfolio.github.io/" target="_blank" rel="noopener">See old portfolio</a>
-          <button id="reward-close" class="ui-close-btn is-quiet">Keep exploring</button>
+        <div class="reward-chest" aria-hidden="true"></div>
+        <h2 id="reward-title" data-t="rewardTitle"></h2>
+        <p data-t="rewardText"></p>
+        <p data-t="rewardOld"></p>
+        <div class="dialog-actions">
+          <a class="ui-close-btn" href="https://ahmed-ben-abdallah-portfolio.github.io/" target="_blank" rel="noopener" data-t="rewardLink"></a>
+          <button id="reward-close" class="ui-close-btn is-quiet" data-close data-t="rewardClose"></button>
+        </div>
+      </dialog>
+
+      <dialog id="project" class="game-dialog" aria-labelledby="project-title">
+        <div id="project-picture" aria-hidden="true"></div>
+        <h2 id="project-title"></h2>
+        <ul id="project-tags"></ul>
+        <p id="project-text"></p>
+        <div class="dialog-actions">
+          <a id="project-link" class="ui-close-btn" target="_blank" rel="noopener" data-t="projectLink"></a>
+          <button class="ui-close-btn is-quiet" data-close data-t="close"></button>
+        </div>
+      </dialog>
+
+      <dialog id="contact" class="game-dialog" aria-labelledby="contact-title">
+        <h2 id="contact-title" data-t="contactTitle"></h2>
+        <p data-t="contactText"></p>
+        <div class="dialog-actions">
+          <a class="ui-close-btn" href="https://www.linkedin.com/in/benabdallah-ahmed-928199215/" target="_blank" rel="noopener" data-t="contactLinkedIn"></a>
+          <a class="ui-close-btn is-quiet" href="https://github.com/Ahmedbenabdallah29435/" target="_blank" rel="noopener" data-t="contactGitHub"></a>
+          <button class="ui-close-btn is-quiet" data-close data-t="close"></button>
         </div>
       </dialog>
 
       <dialog id="wardrobe" class="game-dialog" aria-labelledby="wardrobe-title">
-        <h2 id="wardrobe-title">Wardrobe</h2>
-        <p>Pick an outfit for your adventure.</p>
+        <h2 id="wardrobe-title" data-t="wardrobeTitle"></h2>
+        <p data-t="wardrobeText"></p>
         <div id="wardrobe-list"></div>
-        <button id="wardrobe-close" class="ui-close-btn">Done</button>
+        <button id="wardrobe-close" class="ui-close-btn" data-close data-t="wardrobeClose"></button>
       </dialog>
 
       <canvas id="game"></canvas>

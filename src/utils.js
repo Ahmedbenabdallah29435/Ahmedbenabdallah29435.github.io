@@ -1,3 +1,5 @@
+import { playSound } from "./audio.js";
+
 const CHARS_PER_SECOND = 90;
 
 const dialogueUI = document.getElementById("textbox-container");
@@ -43,10 +45,15 @@ export function displayDialogue(title, html, onDisplayEnd) {
   }
 
   const startedAt = performance.now();
+  let lastBlip = 0;
   const step = (now) => {
     const count = Math.floor(((now - startedAt) / 1000) * CHARS_PER_SECOND);
     if (count >= total) return dialogueState.finish();
     show(count);
+    if (now - lastBlip > 75) {
+      lastBlip = now;
+      playSound("blip", Math.random() * 200 - 100);
+    }
     dialogueState.raf = requestAnimationFrame(step);
   };
   show(0);
