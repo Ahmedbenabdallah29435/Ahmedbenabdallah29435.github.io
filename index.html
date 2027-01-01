@@ -403,6 +403,48 @@
 
       #music-toggle { right: 14px; }
       #back-to-menu { left: 14px; }
+
+      /* "Door unlocked" banner: dark panel keeps it readable over the map */
+      #unlock-banner {
+        position: fixed;
+        top: 26%;
+        left: 50%;
+        z-index: 30;
+        width: max-content;
+        max-width: 92vw;
+        padding: 0.3em 0.8em 0.4em;
+        font-size: clamp(2.2rem, 9vw, 5rem);
+        line-height: 1;
+        text-align: center;
+        color: var(--accent);
+        text-shadow: 3px 3px 0 #000;
+        background: rgba(13, 11, 33, 0.94);
+        border: 4px solid var(--accent);
+        border-radius: 8px;
+        box-shadow: 0 0 0 4px #0b0b1e, 0 0 40px var(--accent-soft), 0 16px 40px rgba(0, 0, 0, 0.5);
+        pointer-events: none;
+        visibility: hidden;
+        transform: translate(-50%, -50%);
+      }
+
+      #unlock-banner.is-visible { animation: unlock-pop 3.2s ease-out both; }
+
+      @keyframes unlock-pop {
+        0% { visibility: visible; opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+        10% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+        16%, 82% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        100% { visibility: hidden; opacity: 0; transform: translate(-50%, -70%) scale(1); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #unlock-banner.is-visible { animation-name: unlock-fade; }
+      }
+
+      @keyframes unlock-fade {
+        0% { visibility: visible; opacity: 0; }
+        10%, 82% { opacity: 1; }
+        100% { visibility: hidden; opacity: 0; }
+      }
     </style>
 
     <div id="app">
@@ -443,6 +485,8 @@
       <!-- ============ IN-GAME OVERLAYS ============ -->
       <button id="back-to-menu" class="hud-btn" aria-label="Back to menu" title="Back to menu">🏠</button>
       <button id="music-toggle" class="hud-btn" aria-label="Toggle music" title="Toggle music">🔊</button>
+
+      <div id="unlock-banner" role="status"></div>
 
       <div id="textbox-container">
         <div id="textbox">

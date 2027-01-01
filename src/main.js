@@ -393,27 +393,13 @@ k.scene("main", async () => {
     k.shake(5);
   }
 
-  // 🔓 Big animated banner shown when the new area unlocks
+  // 🔓 Big animated banner shown when the new area unlocks (styled in index.html)
   function showUnlockBanner(msg) {
-    const banner = k.add([
-      k.text(msg, { size: 48 }),
-      k.pos(k.width() / 2, k.height() / 2 - 120),
-      k.anchor("center"),
-      k.fixed(),
-      k.z(100),
-      k.color(255, 209, 102),
-      k.opacity(0),
-      k.scale(0.5),
-    ]);
-
-    k.tween(0, 1, 0.35, (v) => (banner.opacity = v), k.easings.easeOutQuad);
-    k.tween(0.5, 1, 0.5, (v) => (banner.scale = k.vec2(v, v)), k.easings.easeOutBack);
-
-    k.wait(2.2, () => {
-      k.tween(1, 0, 0.6, (v) => (banner.opacity = v), k.easings.easeInQuad).then(() =>
-        banner.destroy()
-      );
-    });
+    const banner = document.getElementById("unlock-banner");
+    banner.textContent = msg;
+    banner.classList.remove("is-visible");
+    void banner.offsetWidth; // restart the CSS animation
+    banner.classList.add("is-visible");
   }
 
   // 🎉 Confetti burst for reaching the final reward
