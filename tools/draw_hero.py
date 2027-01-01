@@ -77,8 +77,9 @@ def px(g,y,x,s):
     for i,c in enumerate(s):
         if c!='.' and 0<=y<H and 0<=x+i<W: g[y][x+i]=c
 def glasses(g,d,t):
-    if d=='down': px(g,t+6,3,"ggggssgggg");px(g,t+7,3,"gwLggggwLg");px(g,t+8,3,"gLegssgeLg");px(g,t+9,3,"ggggssgggg")
-    if d=='side': px(g,t+6,8,"gggg");px(g,t+7,5,"ggggLwg");px(g,t+8,8,"gLeg");px(g,t+9,8,"gggg")
+    # slim frame: open at the bottom so the cheeks stay visible
+    if d=='down': px(g,t+6,3,"ggggssgggg");px(g,t+7,3,"gweggggewg");px(g,t+8,3,"gwegssgewg")
+    if d=='side': px(g,t+6,8,"gggg");px(g,t+7,5,"ggggweg");px(g,t+8,8,"gweg")
 def suit(g,d,t,f):
     if d=='down':
         px(g,t+12,5,"wwttww");px(g,t+13,5,"Cwttwc");px(g,t+14,6,"wttw");px(g,t+15,7,"tt");px(g,t+16,7,"oc")
