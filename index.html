@@ -5,6 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Ahmed Ben Abdallah — interactive 2D portfolio game" />
+    <meta name="theme-color" content="#0b0b1e" />
+    <link rel="canonical" href="https://ahmedbenabdallah29435.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Ahmed Ben Abdallah — 2D Portfolio" />
+    <meta property="og:description" content="Explore my portfolio as a mini 2D game. Find 5 objects to unlock the door!" />
+    <meta property="og:url" content="https://ahmedbenabdallah29435.github.io/" />
+    <meta property="og:image" content="https://ahmedbenabdallah29435.github.io/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Ahmed Ben Abdallah — 2D Portfolio</title>
   </head>
   <body>
@@ -54,7 +64,8 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
+        justify-content: safe center; /* stay reachable when taller than the screen */
+        overflow-y: auto;
         gap: 1.25rem;
         padding: 1.5rem;
         background:
@@ -73,10 +84,9 @@
 
       /* Liquid fluid simulation canvas (mounted by JS) */
       .menu-bg {
-        position: absolute;
+        position: fixed;
         inset: 0;
         overflow: hidden;
-        touch-action: none;
         z-index: 0;
       }
 
@@ -280,6 +290,7 @@
         align-items: center;
         justify-content: center;
         min-width: 1.5em;
+        padding: 0 0.3em;
         height: 1.5em;
         margin: 0 0.1em;
         line-height: 1;
@@ -290,6 +301,12 @@
       }
 
       /* Glass pill for the visitor counter */
+      .hint-touch { display: none; }
+      @media (pointer: coarse) {
+        .hint-keys { display: none; }
+        .hint-touch { display: inline; }
+      }
+
       .menu-footer {
         position: relative;
         z-index: 1;
@@ -333,45 +350,131 @@
         .menu-btn--primary { font-size: 1.7rem; padding: 0.6rem 1.6rem; }
       }
 
+      /* Short screens, e.g. a phone held sideways */
+      @media (max-height: 560px) {
+        #menu { gap: 0.8rem; padding: 0.8rem; }
+        .menu-card { flex-shrink: 0; max-width: 42rem; padding: 1rem 1.2rem; gap: 0.2rem; }
+        .menu-title { font-size: 2.6rem; }
+        .menu-sub { margin: 0.1rem 0 0.5rem; font-size: 1.15rem; line-height: 1.2; max-width: none; }
+        .menu-btn--primary { font-size: 1.6rem; padding: 0.4rem 1.6rem; }
+        .menu-links { margin-top: 0.8rem; }
+        .menu-hint { margin-top: 0.6rem; }
+      }
+
       /* ============ IN-GAME UI ============ */
+      #game { touch-action: none; outline: none; -webkit-user-select: none; user-select: none; }
+
       #textbox-container { display: none; }
 
       #textbox {
-        position: absolute;
-        left: 10%;
-        right: 10%;
-        bottom: 2vh;
-        min-height: 10vh;
-        background: white;
-        border-radius: 3px;
-        outline-style: solid;
-        padding: 1rem;
-        display: flex;
-        flex-direction: column;
-        flex-wrap: wrap;
-        justify-content: flex-start;
-        align-items: flex-start;
-        word-spacing: 0.2rem;
-        filter: drop-shadow(0 0 0.75rem rgb(112, 112, 112));
+        position: fixed;
+        left: 50%;
+        bottom: max(2vh, env(safe-area-inset-bottom));
+        z-index: 35;
+        width: min(52rem, 94vw);
+        max-height: 55vh;
+        overflow-y: auto;
+        transform: translateX(-50%);
+        padding: 1rem 1.4rem 1.1rem;
+        color: var(--text);
+        background: rgba(13, 11, 33, 0.95);
+        border: 4px solid var(--accent);
+        border-radius: 8px;
+        box-shadow: 0 0 0 4px #0b0b1e, 0 16px 40px rgba(0, 0, 0, 0.5);
+        animation: textbox-in 0.2s ease-out;
+      }
+
+      @keyframes textbox-in {
+        from { opacity: 0; transform: translate(-50%, 16px); }
+      }
+
+      #dialogue-title {
+        margin: 0 0 0.3rem;
+        font-size: 2rem;
+        font-weight: 400;
+        line-height: 1;
+        color: var(--accent);
       }
 
       .ui-text {
         margin: 0;
+        min-height: 3.6em;
+        font-size: 1.7rem;
+        line-height: 1.2;
         user-select: none;
+      }
+
+      .ui-text a { color: #7fe7df; }
+
+      .btn-container {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 0.6rem;
+        font-size: 1.2rem;
+        color: var(--text-dim);
       }
 
       .ui-close-btn {
         font-family: "Monogram", monospace;
-        border-style: none;
-        border-radius: 3px;
-        padding: 1rem;
-        font-size: inherit;
+        font-size: 1.6rem;
+        line-height: 1;
+        min-height: 44px;
+        padding: 0.3rem 1.3rem 0.45rem;
+        color: #1a1400;
+        background: var(--accent);
+        border: none;
+        border-radius: 6px;
         cursor: pointer;
       }
 
-      .btn-container {
-        align-self: flex-end;
-        margin-top: 1rem;
+      .ui-close-btn:hover { background: #ffe29a; }
+
+      .ui-text a:focus-visible, .ui-close-btn:focus-visible, .hud-btn:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+      }
+
+      @media (pointer: coarse) { .key-tip { display: none; } }
+
+      @media (max-width: 480px) {
+        .ui-text { font-size: 1.45rem; }
+        #textbox { padding: 0.8rem 1rem; }
+      }
+
+      /* Current goal, shown between the two HUD buttons */
+      #quest {
+        position: fixed;
+        top: 18px;
+        left: 50%;
+        z-index: 30;
+        display: none;
+        max-width: calc(100vw - 150px);
+        padding: 0.35rem 1.1rem 0.5rem;
+        font-size: 1.5rem;
+        line-height: 1;
+        white-space: nowrap;
+        color: var(--text);
+        background: rgba(13, 11, 33, 0.9);
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        border-radius: 999px;
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+
+      #quest.is-visible { display: block; }
+      #quest.is-done { color: var(--accent); border-color: var(--accent); }
+      #quest.bump { animation: quest-bump 0.45s ease-out; }
+
+      @keyframes quest-bump {
+        35% { transform: translateX(-50%) scale(1.18); border-color: var(--accent); }
+      }
+
+      @media (max-width: 480px) { #quest { top: 22px; font-size: 1.2rem; padding: 0.3rem 0.8rem 0.45rem; } }
+
+      @media (prefers-reduced-motion: reduce) {
+        #textbox, #quest.bump { animation: none; }
       }
 
       .hud-btn {
@@ -455,7 +558,7 @@
         <div class="menu-card">
           <p class="menu-eyebrow">Ahmed Ben Abdallah</p>
           <h1 class="menu-title">2D <span class="accent">Portfolio</span></h1>
-          <p class="menu-sub">
+          <p class="menu-sub" id="menu-sub">
             Learn about me through a mini 2D game.<br />
             Interact with <strong>5 objects</strong> to unlock my real portfolio!
           </p>
@@ -469,8 +572,8 @@
           </div>
 
           <p class="menu-hint">
-            Move with <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> or the mouse ·
-            <kbd>Enter</kbd> closes dialogue
+            <span class="hint-keys">Move with <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd>, WASD or the mouse</span>
+            <span class="hint-touch">Touch and hold where you want to walk</span>
           </p>
         </div>
 
@@ -486,12 +589,15 @@
       <button id="back-to-menu" class="hud-btn" aria-label="Back to menu" title="Back to menu">🏠</button>
       <button id="music-toggle" class="hud-btn" aria-label="Toggle music" title="Toggle music">🔊</button>
 
+      <div id="quest" role="status"></div>
       <div id="unlock-banner" role="status"></div>
 
       <div id="textbox-container">
-        <div id="textbox">
+        <div id="textbox" role="dialog" aria-labelledby="dialogue-title">
+          <h2 id="dialogue-title"></h2>
           <p id="dialogue" class="ui-text"></p>
           <div class="btn-container">
+            <span class="key-tip">Enter or Space</span>
             <button id="close" class="ui-close-btn">Close</button>
           </div>
         </div>
