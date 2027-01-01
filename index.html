@@ -477,6 +477,122 @@
         #textbox, #quest.bump { animation: none; }
       }
 
+      /* Pop-up windows: final reward and wardrobe */
+      .game-dialog {
+        width: min(36rem, 94vw);
+        max-height: 92vh;
+        overflow-y: auto;
+        padding: 1.6rem 1.4rem 1.5rem;
+        text-align: center;
+        font-size: 1.6rem;
+        line-height: 1.25;
+        color: var(--text);
+        background: radial-gradient(circle at 50% 22%, #4b2a8a 0%, #171034 55%, #0d0b21 100%);
+        border: 4px solid var(--accent);
+        border-radius: 8px;
+        box-shadow: 0 0 0 4px #0b0b1e, 0 0 60px var(--accent-soft);
+      }
+
+      .game-dialog[open] { animation: reward-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+      .game-dialog::backdrop { background: rgba(11, 11, 30, 0.45); }
+
+      @keyframes reward-in {
+        from { opacity: 0; transform: scale(0.6); }
+      }
+
+      .reward-chest {
+        display: block;
+        width: 176px;
+        height: 128px;
+        margin: 0 auto 0.8rem;
+        image-rendering: pixelated;
+        filter: drop-shadow(0 0 18px var(--accent));
+        animation: chest-glow 1.6s ease-in-out infinite alternate;
+      }
+
+      @keyframes chest-glow {
+        to { filter: drop-shadow(0 0 34px var(--accent)); transform: translateY(-4px); }
+      }
+
+      .game-dialog h2 {
+        margin: 0 0 0.4rem;
+        font-size: clamp(2.4rem, 9vw, 3.4rem);
+        font-weight: 400;
+        line-height: 1;
+        color: var(--accent);
+        text-shadow: 3px 3px 0 #000;
+      }
+
+      .game-dialog p { margin: 0 0 0.9rem; }
+
+      .reward-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+      }
+
+      .game-dialog .ui-close-btn { display: inline-flex; align-items: center; text-decoration: none; }
+      .game-dialog .ui-close-btn.is-quiet { color: var(--text); background: rgba(255, 255, 255, 0.14); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .game-dialog[open], .reward-chest, #menu-hero { animation: none; }
+      }
+
+      /* One 16x24 frame of hero.png; --row picks the outfit */
+      .hero-sprite {
+        --px: 4px;
+        display: block;
+        width: calc(16 * var(--px));
+        height: calc(24 * var(--px));
+        background: url("/hero.png") 0 calc(var(--row, 0) * -24 * var(--px)) / calc(192 * var(--px)) auto;
+        image-rendering: pixelated;
+      }
+
+      #menu-hero {
+        animation: hero-walk 0.6s steps(4) infinite;
+        filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
+      }
+
+      @keyframes hero-walk { to { background-position-x: calc(-64 * var(--px)); } }
+
+      @media (max-height: 700px) { #menu-hero { display: none; } }
+
+      #wardrobe { width: min(46rem, 94vw); }
+
+      #wardrobe-list {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.6rem;
+        margin-bottom: 1rem;
+      }
+
+      .outfit {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4rem;
+        width: 8rem;
+        padding: 0.7rem 0.3rem;
+        font: 1.25rem/1 "Monogram", monospace;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.08);
+        border: 3px solid rgba(255, 255, 255, 0.18);
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .outfit:hover { background: rgba(255, 255, 255, 0.16); }
+      .outfit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+      .outfit[aria-pressed="true"] {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: rgba(255, 209, 102, 0.16);
+      }
+
+      @media (max-width: 480px) { .outfit { width: 6.2rem; font-size: 1.1rem; } .outfit .hero-sprite { --px: 3px; } }
+
       .hud-btn {
         position: fixed;
         top: 14px;
@@ -556,11 +672,12 @@
         <div class="menu-bg" aria-hidden="true"></div>
 
         <div class="menu-card">
+          <div id="menu-hero" class="hero-sprite" aria-hidden="true"></div>
           <p class="menu-eyebrow">Ahmed Ben Abdallah</p>
           <h1 class="menu-title">2D <span class="accent">Portfolio</span></h1>
           <p class="menu-sub" id="menu-sub">
             Learn about me through a mini 2D game.<br />
-            Interact with <strong>5 objects</strong> to unlock my real portfolio!
+            Interact with <strong>5 objects</strong> to unlock the door and find the treasure!
           </p>
 
           <button id="start-btn" class="menu-btn menu-btn--primary">▶ Start Adventure</button>
@@ -602,6 +719,27 @@
           </div>
         </div>
       </div>
+
+      <dialog id="reward" class="game-dialog" aria-labelledby="reward-title">
+        <img class="reward-chest" src="/chest.png" alt="" />
+        <h2 id="reward-title">Coming soon</h2>
+        <p>
+          You found the treasure! My new portfolio is on its way, and it will be
+          amazing and extraordinary. Stay tuned!
+        </p>
+        <p>Until then, you can still visit the old one.</p>
+        <div class="reward-actions">
+          <a class="ui-close-btn" href="https://ahmed-ben-abdallah-portfolio.github.io/" target="_blank" rel="noopener">See old portfolio</a>
+          <button id="reward-close" class="ui-close-btn is-quiet">Keep exploring</button>
+        </div>
+      </dialog>
+
+      <dialog id="wardrobe" class="game-dialog" aria-labelledby="wardrobe-title">
+        <h2 id="wardrobe-title">Wardrobe</h2>
+        <p>Pick an outfit for your adventure.</p>
+        <div id="wardrobe-list"></div>
+        <button id="wardrobe-close" class="ui-close-btn">Done</button>
+      </dialog>
 
       <canvas id="game"></canvas>
     </div>

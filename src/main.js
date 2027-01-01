@@ -1,20 +1,20 @@
-import { dialogueData, dialogueTitles, objectsToUnlock, scaleFactor } from "./constants.js";
+import { dialogueData, dialogueTitles, objectsToUnlock, outfits, scaleFactor } from "./constants.js";
 import { k } from "./kaboomCtx.js";
 import { clearHeldKeys, getKeyboardDirection, isPointerHeld } from "./input.js";
 import { closeDialogue, displayDialogue, setCamScale } from "./utils.js";
+import { getOutfit, openWardrobe } from "./wardrobe.js";
 
-k.loadSprite("spritesheet", "./spritesheet.png", {
-  sliceX: 39,
-  sliceY: 31,
-  anims: {
-    "idle-down": 940,
-    "walk-down": { from: 940, to: 943, loop: true, speed: 8 },
-    "idle-side": 979,
-    "walk-side": { from: 979, to: 982, loop: true, speed: 8 },
-    "idle-up": 1018,
-    "walk-up": { from: 1018, to: 1021, loop: true, speed: 8 },
-  },
+// hero.png: one row per outfit, 4 walking frames each for down, side and up
+const heroAnims = {};
+outfits.forEach(({ id }, row) => {
+  ["down", "side", "up"].forEach((facing, i) => {
+    const from = row * 12 + i * 4;
+    heroAnims[`${id}-idle-${facing}`] = from;
+    heroAnims[`${id}-walk-${facing}`] = { from, to: from + 3, loop: true, speed: 8 };
+  });
 });
+k.loadSprite("hero", "./hero.png", { sliceX: 12, sliceY: outfits.length, anims: heroAnims });
+k.loadSprite("wardrobe", "./wardrobe.png");
 
 k.loadSprite("map", "./map.png");
 
@@ -28,8 +28,6 @@ const musicToggleBtn = document.getElementById("music-toggle");
 
 const menuSub = document.getElementById("menu-sub");
 const quest = document.getElementById("quest");
-
-const PORTFOLIO_URL = "https://ahmed-ben-abdallah-portfolio.github.io/";
 
 // 🎵 Music state — created lazily on the first user gesture (autoplay policy)
 let music = null;
@@ -109,16 +107,32 @@ function unlockPortfolioButton() {
   portfolioBtn.classList.remove("menu-btn--locked");
   portfolioBtn.classList.add("menu-btn--unlocked");
   portfolioBtn.textContent = "🌍 Portfolio (Unlocked!)";
-  menuSub.textContent = "You unlocked my real portfolio. Open it below, or keep exploring!";
+  menuSub.textContent = "You found the treasure! Open it below, or keep exploring.";
 }
 
 if (localStorage.getItem("portfolioUnlocked") === "true") {
   unlockPortfolioButton();
 }
 
+// 🎁 "New portfolio coming soon" window, used by the menu and the final reward
+const reward = document.getElementById("reward");
+let onRewardClosed = null;
+
+function showReward(onClosed = null) {
+  onRewardClosed = onClosed;
+  reward.showModal();
+}
+
+document.getElementById("reward-close").addEventListener("click", () => reward.close());
+reward.addEventListener("close", () => {
+  clearHeldKeys();
+  onRewardClosed?.();
+  onRewardClosed = null;
+});
+
 portfolioBtn.addEventListener("click", () => {
   if (portfolioBtn.classList.contains("menu-btn--unlocked")) {
-    window.open(PORTFOLIO_URL, "_blank");
+    showReward();
   } else {
     portfolioBtn.classList.remove("shake");
     void portfolioBtn.offsetWidth; // restart the CSS animation
@@ -170,6 +184,8 @@ function setQuest(text, isDone = false) {
   quest.classList.add("bump");
 }
 
+const MAP_ART_WIDTH = 416; // the last column of the map image is empty
+
 k.scene("main", async () => {
   let hasCelebrated = false; // confetti fires once per playthrough
 
@@ -181,8 +197,8 @@ k.scene("main", async () => {
   const map = k.add([k.sprite("map"), k.pos(0), k.scale(scaleFactor)]);
 
   const player = k.make([
-    k.sprite("spritesheet", { anim: "idle-down" }),
-    k.area({ shape: new k.Rect(k.vec2(0, 3), 10, 10) }),
+    k.sprite("hero", { anim: `${getOutfit()}-idle-down` }),
+    k.area({ shape: new k.Rect(k.vec2(0, 5), 10, 10) }),
     k.body(),
     k.anchor("center"),
     k.pos(),
@@ -239,7 +255,11 @@ k.scene("main", async () => {
     if (player.isInDialogue) return;
     player.isInDialogue = true;
     playAnim("idle");
-    if (name === "pc2") celebrate();
+    if (name === "pc2") {
+      celebrate();
+      showReward(() => (player.isInDialogue = false));
+      return;
+    }
 
     displayDialogue(dialogueTitles[name], dialogueData[name], () => {
       player.isInDialogue = false;
@@ -255,6 +275,32 @@ k.scene("main", async () => {
       else setQuest(`⭐ ${player.interactions} / ${objectsToUnlock} objects`);
     });
   }
+
+  // 👔 Wardrobe against the back wall, between the two right-hand windows (map pixels)
+  const wardrobeSpot = { name: "wardrobe", x: 352, y: 58, width: 20, height: 30 };
+  map.add([
+    k.sprite("wardrobe"),
+    k.pos(wardrobeSpot.x, wardrobeSpot.y),
+    k.area(),
+    k.body({ isStatic: true }),
+    "wardrobe",
+  ]);
+  addMarker(wardrobeSpot);
+
+  player.onCollide("wardrobe", () => {
+    if (player.isInDialogue) return;
+    player.isInDialogue = true;
+    removeMarker("wardrobe");
+    player.direction = "down"; // face the camera to show the outfit
+    playAnim("idle");
+    openWardrobe({
+      onChange: () => k.play("interaction-sound"),
+      onClosed: () => {
+        clearHeldKeys();
+        player.isInDialogue = false;
+      },
+    });
+  });
 
   function openDoor() {
     newAreaBoundary.destroy();
@@ -326,7 +372,7 @@ k.scene("main", async () => {
   // state is "walk" or "idle"; keeps the current animation if already playing
   function playAnim(state) {
     const axis = ["left", "right"].includes(player.direction) ? "side" : player.direction;
-    const anim = `${state}-${axis}`;
+    const anim = `${getOutfit()}-${state}-${axis}`;
     if (player.curAnim() !== anim) player.play(anim);
   }
 
@@ -344,7 +390,7 @@ k.scene("main", async () => {
   // Follow the player without showing the empty space around the map
   function getCamTarget() {
     const view = k.vec2(k.width() / k.camScale().x, k.height() / k.camScale().y);
-    const size = k.vec2(mapData.width * mapData.tilewidth, mapData.height * mapData.tileheight)
+    const size = k.vec2(MAP_ART_WIDTH, mapData.height * mapData.tileheight)
       .scale(scaleFactor);
     const follow = (value, viewLength, mapLength) =>
       viewLength >= mapLength
